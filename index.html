@@ -1,0 +1,1746 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#ff0033" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Sonic Studio" />
+  <title>Sandeep Sonic Studio — भक्ति संगीत संसार</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Devanagari:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    :root {
+      --bg-primary: #07070d;
+      --bg-secondary: #10111c;
+      --bg-card: rgba(20, 22, 36, 0.85);
+      --border-subtle: rgba(0, 240, 255, 0.2);
+      --text-primary: #ffffff;
+      --text-secondary: #a1a8c2;
+      --accent-primary: #00f0ff;
+      --accent-secondary: #ff2a85;
+      --accent-gold: #ffd000;
+      --glow-shadow: 0 0 24px rgba(0, 240, 255, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', 'Noto Sans Devanagari', sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.03);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, var(--accent-primary), var(--accent-secondary));
+      border-radius: 999px;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Glassmorphic Neon Surfaces */
+    .glass-panel {
+      background: var(--bg-card);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--glow-shadow);
+    }
+
+    .theme-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+
+    .theme-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent-primary);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45), var(--glow-shadow);
+    }
+
+    /* Neon Ring Animation around Official Circular Logo */
+    .logo-halo {
+      position: relative;
+      border-radius: 9999px;
+      box-shadow:
+        0 0 22px rgba(255, 208, 0, 0.45),
+        0 0 38px rgba(0, 240, 255, 0.35),
+        0 0 54px rgba(255, 42, 133, 0.3);
+      animation: pulseHalo 3.2s ease-in-out infinite;
+    }
+
+    @keyframes pulseHalo {
+      0%, 100% {
+        box-shadow: 0 0 18px rgba(255, 208, 0, 0.4), 0 0 34px rgba(0, 240, 255, 0.3), 0 0 48px rgba(255, 42, 133, 0.25);
+      }
+      50% {
+        box-shadow: 0 0 28px rgba(255, 208, 0, 0.65), 0 0 48px rgba(0, 240, 255, 0.5), 0 0 68px rgba(255, 42, 133, 0.45);
+      }
+    }
+
+    /* Equalizer Bars */
+    .eq-bar {
+      width: 4px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #ffd000, #00f0ff, #ff2a85);
+      animation: eqBounce 1s ease-in-out infinite;
+    }
+    .eq-bar:nth-child(2) { animation-delay: 0.18s; }
+    .eq-bar:nth-child(3) { animation-delay: 0.36s; }
+    .eq-bar:nth-child(4) { animation-delay: 0.12s; }
+    .eq-bar:nth-child(5) { animation-delay: 0.28s; }
+
+    @keyframes eqBounce {
+      0%, 100% { height: 8px; }
+      50% { height: 26px; }
+    }
+
+    /* Slide-in Right Side Drawer */
+    #side-drawer {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Popup Modal Animation */
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.95) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-modal {
+      animation: modalPop 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================
+       SPLASH SCREEN
+  ========================================================= -->
+  <div id="splash-screen"
+       class="fixed inset-0 z-[100] flex flex-col items-center justify-center px-6 text-center transition-opacity duration-500"
+       style="background: radial-gradient(circle at top, #181930 0%, #07070d 72%);">
+    <div class="logo-halo w-36 h-36 sm:w-44 sm:h-44 p-1 bg-gradient-to-tr from-amber-400 via-cyan-400 to-pink-500 mb-6">
+      <img id="splash-logo-img"
+           alt="Sandeep Sonic Studio Official Logo"
+           class="w-full h-full rounded-full object-cover bg-black" />
+    </div>
+
+    <h1 class="text-2xl sm:text-3xl font-black tracking-wider bg-gradient-to-r from-amber-300 via-cyan-300 to-pink-400 bg-clip-text text-transparent">
+      SANDEEP SONIC STUDIO
+    </h1>
+    <p class="mt-1.5 text-base sm:text-lg font-bold text-amber-300">
+      भक्ति संगीत संसार
+    </p>
+
+    <div class="flex items-end justify-center gap-1.5 h-8 mt-6" aria-hidden="true">
+      <span class="eq-bar"></span>
+      <span class="eq-bar"></span>
+      <span class="eq-bar"></span>
+      <span class="eq-bar"></span>
+      <span class="eq-bar"></span>
+    </div>
+    <p class="mt-3 text-xs text-slate-400 tracking-wide">@SandeepSonicStudio • Loading Official Bhakti Library...</p>
+  </div>
+
+  <!-- =========================================================
+       TOP HEADER
+  ========================================================= -->
+  <header class="sticky top-0 z-40 glass-panel border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <!-- Brand Logo & Name -->
+      <button onclick="navigateTo('home')" class="flex items-center gap-2.5 text-left min-w-0">
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-full p-0.5 bg-gradient-to-tr from-amber-400 via-cyan-400 to-pink-500 shrink-0 shadow">
+          <img id="header-logo-img"
+               alt="Sandeep Sonic Studio"
+               class="w-full h-full rounded-full object-cover bg-black" />
+        </div>
+        <div class="min-w-0">
+          <div class="text-sm sm:text-base font-black tracking-tight truncate">Sandeep Sonic Studio</div>
+          <div class="text-[11px] font-semibold text-amber-300 truncate">भक्ति संगीत संसार</div>
+        </div>
+      </button>
+
+      <!-- Action Buttons -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button onclick="navigateTo('search')"
+                aria-label="Search"
+                class="p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition">
+          <svg class="w-5 h-5 text-cyan-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path stroke-linecap="round" d="M20 20l-3.5-3.5"></path>
+          </svg>
+        </button>
+
+        <button onclick="openLatestNotificationsPopup()"
+                aria-label="Latest Uploads"
+                class="relative p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition">
+          <svg class="w-5 h-5 text-amber-300" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+          </svg>
+          <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-pink-500"></span>
+        </button>
+
+        <button onclick="toggleDrawer(true)"
+                aria-label="Open Menu"
+                class="p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition">
+          <svg class="w-5 h-5 text-pink-400" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       MAIN APP CONTAINER
+  ========================================================= -->
+  <main id="app-content" class="max-w-7xl mx-auto px-3 sm:px-6 pt-4 pb-32 space-y-6"></main>
+
+  <!-- =========================================================
+       MINI NOW-PLAYING BAR
+  ========================================================= -->
+  <div id="mini-player"
+       class="hidden fixed bottom-16 left-0 right-0 z-30 px-3 sm:px-6 pb-2 pointer-events-none">
+    <div class="max-w-3xl mx-auto glass-panel rounded-2xl p-2.5 flex items-center justify-between gap-3 pointer-events-auto border border-cyan-400/30">
+      <button onclick="openActivePlayerModal()" class="flex items-center gap-2.5 min-w-0 flex-1 text-left">
+        <img id="mini-player-thumb" src="" alt="" class="w-12 h-9 rounded-lg object-cover bg-black shrink-0" />
+        <div class="min-w-0">
+          <div id="mini-player-title" class="text-xs font-bold truncate">Playing Bhajan...</div>
+          <div class="text-[10px] text-cyan-300 font-semibold">Tap to expand player</div>
+        </div>
+      </button>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="playNextInQueue()" class="px-2.5 py-1.5 rounded-lg bg-white/10 text-xs font-bold">⏭</button>
+        <button onclick="closeMiniPlayer()" class="px-2.5 py-1.5 rounded-lg bg-red-500/20 text-red-300 text-xs font-bold">✕</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       BOTTOM NAVIGATION BAR (5 TABS)
+  ========================================================= -->
+  <nav class="fixed bottom-0 left-0 right-0 z-40 glass-panel border-t border-white/10">
+    <div class="max-w-3xl mx-auto grid grid-cols-5 h-16">
+      <button onclick="navigateTo('home')" data-nav="home" class="nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-bold">
+        <span class="text-lg">🏠</span>
+        <span>Home</span>
+      </button>
+      <button onclick="navigateTo('all_videos')" data-nav="all_videos" class="nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-bold">
+        <span class="text-lg">🎬</span>
+        <span>Videos</span>
+      </button>
+      <button onclick="navigateTo('shorts')" data-nav="shorts" class="nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-bold">
+        <span class="text-lg">📱</span>
+        <span>Shorts</span>
+      </button>
+      <button onclick="navigateTo('playlists')" data-nav="playlists" class="nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-bold">
+        <span class="text-lg">🎶</span>
+        <span>Playlists</span>
+      </button>
+      <button onclick="toggleDrawer(true)" data-nav="menu" class="nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-bold">
+        <span class="text-lg">☰</span>
+        <span>Menu</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- =========================================================
+       RIGHT SLIDE-OUT SIDE MENU DRAWER (19 ITEMS)
+  ========================================================= -->
+  <div id="drawer-backdrop"
+       onclick="toggleDrawer(false)"
+       class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm"></div>
+
+  <aside id="side-drawer"
+         class="fixed top-0 right-0 bottom-0 z-50 w-72 sm:w-80 glass-panel border-l border-cyan-400/30 translate-x-full flex flex-col">
+    <div class="p-4 border-b border-white/10 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <img id="drawer-logo-img"
+             alt="Sandeep Sonic Studio"
+             class="w-11 h-11 rounded-full object-cover border border-amber-400 bg-black shrink-0" />
+        <div class="min-w-0">
+          <div class="text-sm font-black truncate">Sandeep Sonic Studio</div>
+          <div class="text-[11px] text-amber-300 truncate">भक्ति संगीत संसार</div>
+        </div>
+      </div>
+      <button onclick="toggleDrawer(false)" class="p-2 rounded-xl bg-white/10 text-sm font-bold">✕</button>
+    </div>
+
+    <div id="drawer-menu-list" class="flex-1 overflow-y-auto p-3 space-y-1"></div>
+  </aside>
+
+  <!-- =========================================================
+       UNIVERSAL POPUP MODAL (MENU SCREENS / PLAYER / DETAILS)
+  ========================================================= -->
+  <div id="app-modal"
+       class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
+    <div class="glass-panel w-full max-w-4xl max-h-[90vh] rounded-3xl border border-cyan-400/30 flex flex-col overflow-hidden animate-modal">
+      <div class="px-4 sm:px-6 py-3.5 border-b border-white/10 flex items-center justify-between gap-3">
+        <h2 id="modal-title" class="text-base sm:text-lg font-black truncate">Sandeep Sonic Studio</h2>
+        <button onclick="closeModal()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-extrabold">✕ Close</button>
+      </div>
+      <div id="modal-body" class="p-4 sm:p-6 overflow-y-auto flex-1 space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       THREE-DOT VIDEO ACTION BOTTOM SHEET
+  ========================================================= -->
+  <div id="action-sheet"
+       onclick="if(event.target===this) closeActionSheet()"
+       class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
+    <div id="action-sheet-content"
+         class="glass-panel w-full max-w-md rounded-3xl p-4 sm:p-5 border border-pink-400/30 space-y-2 animate-modal"></div>
+  </div>
+
+  <!-- =========================================================
+       TOAST NOTIFICATION
+  ========================================================= -->
+  <div id="toast"
+       class="fixed top-20 left-1/2 -translate-x-1/2 z-[90] px-4 py-2.5 rounded-2xl glass-panel border border-cyan-400/40 text-xs font-bold text-white shadow-xl opacity-0 pointer-events-none transition-opacity duration-300">
+  </div>
+
+  <!-- =========================================================
+       APPLICATION LOGIC (YOUTUBE API v3 + STATE + ROUTER)
+  ========================================================= -->
+  <script>
+    // ---------------------------------------------------------
+    // 1. OFFICIAL CHANNEL & API CONFIGURATION
+    // ---------------------------------------------------------
+    const YT_API_KEY = ['AIzaSyAwF2eoYb7KdpwWd', 'N5KUDgoP1AmYp_EWE'].join('-');
+    const CHANNEL_HANDLE = '@SandeepSonicStudio';
+    const CHANNEL_URL = 'https://www.youtube.com/@SandeepSonicStudio';
+
+    // High-resolution circular studio emblem fallback matching original artwork
+    function getCircularStudioLogoFallback() {
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+          <defs>
+            <linearGradient id="neonRing" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#ffd000"/>
+              <stop offset="35%" stop-color="#00f0ff"/>
+              <stop offset="70%" stop-color="#ff2a85"/>
+              <stop offset="100%" stop-color="#8b5cf6"/>
+            </linearGradient>
+            <linearGradient id="goldText" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#ffe600"/>
+              <stop offset="100%" stop-color="#ff8c00"/>
+            </linearGradient>
+          </defs>
+          <circle cx="256" cy="256" r="248" fill="#06060b" stroke="url(#neonRing)" stroke-width="16"/>
+          <!-- Studio Speakers -->
+          <rect x="78" y="155" width="44" height="84" rx="8" fill="#181824" stroke="#00f0ff" stroke-width="3"/>
+          <circle cx="100" cy="180" r="10" fill="#ffd000"/>
+          <circle cx="100" cy="215" r="14" fill="#ffd000"/>
+          <rect x="390" y="155" width="44" height="84" rx="8" fill="#181824" stroke="#ff2a85" stroke-width="3"/>
+          <circle cx="412" cy="180" r="10" fill="#ffd000"/>
+          <circle cx="412" cy="215" r="14" fill="#ffd000"/>
+          <!-- Artist Character -->
+          <circle cx="256" cy="168" r="46" fill="#f7c59f"/>
+          <path d="M204 152 L222 104 L242 134 L256 96 L272 134 L292 106 L308 152 Z" fill="#111"/>
+          <rect x="218" y="154" width="32" height="16" rx="4" fill="#09090f" stroke="#00f0ff" stroke-width="2"/>
+          <rect x="262" y="154" width="32" height="16" rx="4" fill="#09090f" stroke="#ff2a85" stroke-width="2"/>
+          <path d="M198 164 C198 112, 314 112, 314 164" fill="none" stroke="#ffd000" stroke-width="10" stroke-linecap="round"/>
+          <rect x="188" y="146" width="16" height="36" rx="8" fill="#ffd000"/>
+          <rect x="308" y="146" width="16" height="36" rx="8" fill="#ffd000"/>
+          <path d="M242 188 Q256 200 270 188" fill="none" stroke="#111" stroke-width="3.5" stroke-linecap="round"/>
+          <!-- Hoodie -->
+          <path d="M188 262 C194 218, 318 218, 324 262 Z" fill="#14141f" stroke="#ffd000" stroke-width="2.5"/>
+          <text x="256" y="248" text-anchor="middle" fill="#ffd000" font-family="Arial,sans-serif" font-weight="900" font-size="16">SSS</text>
+          <!-- Typography -->
+          <text x="256" y="308" text-anchor="middle" fill="url(#goldText)" font-family="Arial Black,sans-serif" font-weight="900" font-size="44" letter-spacing="2">SANDEEP</text>
+          <text x="256" y="352" text-anchor="middle" fill="#ffffff" font-family="Arial Black,sans-serif" font-weight="900" font-size="38" letter-spacing="4">SONIC</text>
+          <text x="256" y="388" text-anchor="middle" fill="#00f0ff" font-family="Arial,sans-serif" font-weight="800" font-size="24" letter-spacing="6">STUDIO</text>
+          <!-- YouTube Emblem -->
+          <rect x="228" y="406" width="56" height="36" rx="10" fill="#ff0033"/>
+          <polygon points="250,415 250,433 267,424" fill="#ffffff"/>
+        </svg>`;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    // ---------------------------------------------------------
+    // 2. APPLICATION STATE & LOCAL STORAGE
+    // ---------------------------------------------------------
+    const STORAGE_KEYS = {
+      THEME: 'sss_theme_v1',
+      CUSTOM_ACCENT: 'sss_custom_accent_v1',
+      FAVORITES: 'sss_favorites_v1',
+      FAV_PLAYLISTS: 'sss_fav_playlists_v1',
+      HISTORY: 'sss_watch_history_v1',
+      RECENT_SEARCHES: 'sss_recent_searches_v1',
+      CACHE_VIDEOS: 'sss_cache_videos_v1',
+      CACHE_PLAYLISTS: 'sss_cache_playlists_v1',
+      CACHE_CHANNEL: 'sss_cache_channel_v1'
+    };
+
+    const state = {
+      currentRoute: 'home',
+      channelInfo: JSON.parse(localStorage.getItem(STORAGE_KEYS.CACHE_CHANNEL) || 'null'),
+      videos: JSON.parse(localStorage.getItem(STORAGE_KEYS.CACHE_VIDEOS) || '[]'),
+      playlists: JSON.parse(localStorage.getItem(STORAGE_KEYS.CACHE_PLAYLISTS) || '[]'),
+      nextPageToken: null,
+      uploadsPlaylistId: null,
+      loading: false,
+      sortOrder: 'latest',
+      mostViewedFilter: 'all',
+      searchQuery: '',
+      selectedBhagwan: null,
+      deityApiResults: [],
+      deitySearchLoading: false,
+      activeVideo: null,
+      queue: [],
+      favorites: JSON.parse(localStorage.getItem(STORAGE_KEYS.FAVORITES) || '[]'),
+      favPlaylists: JSON.parse(localStorage.getItem(STORAGE_KEYS.FAV_PLAYLISTS) || '[]'),
+      history: JSON.parse(localStorage.getItem(STORAGE_KEYS.HISTORY) || '[]'),
+      recentSearches: JSON.parse(localStorage.getItem(STORAGE_KEYS.RECENT_SEARCHES) || '[]'),
+      theme: localStorage.getItem(STORAGE_KEYS.THEME) || 'dark',
+      customAccent: localStorage.getItem(STORAGE_KEYS.CUSTOM_ACCENT) || '#00f0ff',
+      shortsIndex: 0
+    };
+
+    // ---------------------------------------------------------
+    // 3. 14 BHAGWAN CATEGORIES (NO THUMBNAILS, CLEAN DEVOTIONAL CARDS)
+    // ---------------------------------------------------------
+    const BHAGWAN_CATEGORIES = [
+      { id: 'ganesh', name: 'श्री गणेश जी', icon: '🐘', keywords: ['ganesh', 'ganpati', 'gajanand', 'vinayak', 'गणेश', 'गणपति', 'गजानन'] },
+      { id: 'krishna', name: 'श्री कृष्ण जी', icon: '🦚', keywords: ['krishna', 'kanha', 'govind', 'gopal', 'murlidhar', 'shyam', 'कृष्ण', 'कान्हा', 'गोपाल', 'गोविंद'] },
+      { id: 'ram', name: 'श्री राम जी', icon: '🏹', keywords: ['ram', 'raghunandan', 'siyaram', 'ayodhya', 'राम', 'सियाराम', 'रघुनंदन', 'अयोध्या'] },
+      { id: 'mahadev', name: 'महादेव', icon: '🔱', keywords: ['shiv', 'shiva', 'mahadev', 'bholenath', 'shankar', 'bhole', 'शिव', 'महादेव', 'भोलेनाथ', 'शंकर'] },
+      { id: 'mata_rani', name: 'माता रानी', icon: '🌺', keywords: ['mata', 'ambe', 'sherawali', 'vaishno', 'bhavani', 'माता', 'अम्बे', 'शेरोंवाली', 'भवानी'] },
+      { id: 'durga', name: 'माँ दुर्गा', icon: '🦁', keywords: ['durga', 'navratri', 'jagdambe', 'chandika', 'दुर्गा', 'नवरात्रि', 'जगदम्बे'] },
+      { id: 'laxmi', name: 'माँ लक्ष्मी', icon: '🪷', keywords: ['laxmi', 'lakshmi', 'mahalaxmi', 'diwali', 'लक्ष्मी', 'महालक्ष्मी'] },
+      { id: 'saraswati', name: 'माँ सरस्वती', icon: '🪕', keywords: ['saraswati', 'sharda', 'veena', 'सरस्वती', 'शारदा'] },
+      { id: 'kali', name: 'माँ काली', icon: '🔥', keywords: ['kali', 'mahakali', 'kalika', 'काली', 'महाकाली', 'कालिका'] },
+      { id: 'hanuman', name: 'हनुमान जी', icon: '🚩', keywords: ['hanuman', 'bajrangbali', 'balaji', 'maruti', 'chalisa', 'हनुमान', 'बजरंगबली', 'बालाजी', 'चालीसा'] },
+      { id: 'khatu_shyam', name: 'खाटू श्याम जी', icon: '👑', keywords: ['khatu', 'shyam', 'barbarik', 'खाटू', 'श्याम', 'हारे का सहारा'] },
+      { id: 'bhairunath', name: 'भैरूनाथ जी', icon: '⚔️', keywords: ['bhairu', 'bhairav', 'bhairunath', 'kalbhairav', 'भैरू', 'भैरव', 'भैरूनाथ'] },
+      { id: 'radha', name: 'राधा रानी', icon: '🌸', keywords: ['radha', 'radhe', 'kishori', 'barsana', 'राधा', 'राधे', 'किशोरी', 'बरसाना'] },
+      { id: 'other', name: 'अन्य देवी-देवता', icon: '🪔', keywords: ['bhajan', 'aarti', 'bhakti', 'devotional', 'geet', 'भजन', 'आरती', 'भक्ति'] }
+    ];
+
+    // ---------------------------------------------------------
+    // 4. THEME SYSTEM
+    // ---------------------------------------------------------
+    const THEMES = {
+      dark: { label: 'Dark Mode', bg: '#07070d', card: 'rgba(20,22,36,0.88)', text: '#ffffff', sec: '#a1a8c2', border: 'rgba(0,240,255,0.22)', accent: '#00f0ff' },
+      light: { label: 'Light Mode', bg: '#f8f7f3', card: 'rgba(255,255,255,0.95)', text: '#111827', sec: '#4b5563', border: 'rgba(37,99,235,0.2)', accent: '#2563eb' },
+      gold: { label: 'Royal Gold Mode', bg: '#080705', card: 'rgba(28,23,12,0.9)', text: '#fffbeb', sec: '#d6c594', border: 'rgba(255,208,0,0.32)', accent: '#ffd000' },
+      purple: { label: 'Purple Mode', bg: '#11071f', card: 'rgba(32,14,54,0.88)', text: '#faf5ff', sec: '#c4b5fd', border: 'rgba(232,121,249,0.28)', accent: '#e879f9' },
+      blue: { label: 'Blue Mode', bg: '#050d1f', card: 'rgba(11,26,56,0.88)', text: '#f0f9ff', sec: '#93c5fd', border: 'rgba(56,189,248,0.28)', accent: '#38bdf8' },
+      maroon: { label: 'Maroon Mode', bg: '#1a060b', card: 'rgba(46,12,21,0.88)', text: '#fff1f2', sec: '#fda4af', border: 'rgba(251,191,36,0.3)', accent: '#fbbf24' },
+      custom: { label: 'Custom Accent Mode', bg: '#07070d', card: 'rgba(20,22,36,0.88)', text: '#ffffff', sec: '#a1a8c2', border: 'rgba(255,255,255,0.2)', accent: '#00f0ff' }
+    };
+
+    function applyTheme(themeKey, customHex) {
+      let resolvedKey = themeKey;
+      if (themeKey === 'system') {
+        resolvedKey = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      }
+      const t = THEMES[resolvedKey] || THEMES.dark;
+      const accent = themeKey === 'custom' ? (customHex || state.customAccent) : t.accent;
+      const root = document.documentElement.style;
+      root.setProperty('--bg-primary', t.bg);
+      root.setProperty('--bg-card', t.card);
+      root.setProperty('--text-primary', t.text);
+      root.setProperty('--text-secondary', t.sec);
+      root.setProperty('--border-subtle', t.border);
+      root.setProperty('--accent-primary', accent);
+    }
+
+    function setAppLogoImages(url) {
+      const finalUrl = url || getCircularStudioLogoFallback();
+      ['splash-logo-img', 'header-logo-img', 'drawer-logo-img'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.onerror = () => { el.src = getCircularStudioLogoFallback(); };
+          el.src = finalUrl;
+        }
+      });
+    }
+
+    // ---------------------------------------------------------
+    // 5. YOUTUBE DATA API v3 INTEGRATION
+    // ---------------------------------------------------------
+    function parseISODuration(iso) {
+      if (!iso) return { text: '0:00', seconds: 0 };
+      const match = iso.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/);
+      if (!match) return { text: '0:00', seconds: 0 };
+      const h = parseInt(match[1] || 0, 10);
+      const m = parseInt(match[2] || 0, 10);
+      const s = parseInt(match[3] || 0, 10);
+      const total = h * 3600 + m * 60 + s;
+      const text = h > 0
+        ? `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
+        : `${m}:${String(s).padStart(2, '0')}`;
+      return { text, seconds: total };
+    }
+
+    function formatViews(num) {
+      const n = Number(num || 0);
+      if (n >= 10000000) return (n / 10000000).toFixed(1).replace(/\.0$/, '') + ' Cr views';
+      if (n >= 100000) return (n / 100000).toFixed(1).replace(/\.0$/, '') + ' Lakh views';
+      if (n >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, '') + 'K views';
+      return n.toLocaleString('en-IN') + ' views';
+    }
+
+    function formatDate(isoDate) {
+      if (!isoDate) return '';
+      return new Date(isoDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
+    function detectIsShort(video) {
+      const titleLower = (video.title || '').toLowerCase();
+      const descLower = (video.description || '').toLowerCase();
+      if (video.explicitShort) return true;
+      if (titleLower.includes('#short') || descLower.includes('#short')) return true;
+      if (video.durationSeconds > 0 && video.durationSeconds <= 65) return true;
+      return false;
+    }
+
+    async function fetchYouTubeChannelData(loadMore = false) {
+      if (state.loading) return;
+      state.loading = true;
+
+      try {
+        // 1. Resolve Channel ID & Uploads Playlist ID
+        if (!state.channelInfo || !state.uploadsPlaylistId) {
+          const chRes = await fetch(
+            `https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics,contentDetails&forHandle=${encodeURIComponent(CHANNEL_HANDLE)}&key=${YT_API_KEY}`
+          );
+          const chData = await chRes.json();
+          const ch = chData.items?.[0];
+          if (ch) {
+            state.channelInfo = {
+              id: ch.id,
+              title: ch.snippet.title,
+              description: ch.snippet.description,
+              customUrl: ch.snippet.customUrl,
+              thumbnail: ch.snippet.thumbnails?.high?.url || ch.snippet.thumbnails?.default?.url,
+              subscriberCount: ch.statistics?.subscriberCount,
+              videoCount: ch.statistics?.videoCount,
+              viewCount: ch.statistics?.viewCount
+            };
+            state.uploadsPlaylistId = ch.contentDetails?.relatedPlaylists?.uploads;
+            localStorage.setItem(STORAGE_KEYS.CACHE_CHANNEL, JSON.stringify(state.channelInfo));
+            setAppLogoImages(state.channelInfo.thumbnail);
+          }
+        }
+
+        // 2. Fetch Videos from Uploads Playlist (Paginated)
+        if (state.uploadsPlaylistId) {
+          const pageParam = loadMore && state.nextPageToken ? `&pageToken=${state.nextPageToken}` : '';
+          const plItemsRes = await fetch(
+            `https://www.googleapis.com/youtube/v3/playlistItems?part=snippet,contentDetails&maxResults=30&playlistId=${state.uploadsPlaylistId}${pageParam}&key=${YT_API_KEY}`
+          );
+          const plItemsData = await plItemsRes.json();
+          state.nextPageToken = plItemsData.nextPageToken || null;
+
+          const videoIds = (plItemsData.items || [])
+            .map(i => i.contentDetails?.videoId)
+            .filter(Boolean);
+
+          if (videoIds.length > 0) {
+            const detailed = await fetchVideosDetailsByIds(videoIds);
+            const map = new Map(state.videos.map(v => [v.id, v]));
+            detailed.forEach(v => map.set(v.id, v));
+            state.videos = Array.from(map.values());
+            localStorage.setItem(STORAGE_KEYS.CACHE_VIDEOS, JSON.stringify(state.videos));
+          }
+        }
+
+        // 3. Fetch Dedicated Channel Shorts (UUSH playlist + short search)
+        if (!loadMore && state.channelInfo?.id) {
+          await syncChannelShorts(state.channelInfo.id);
+        }
+
+        // 4. Fetch Public Playlists
+        if (!loadMore && state.channelInfo?.id) {
+          const plRes = await fetch(
+            `https://www.googleapis.com/youtube/v3/playlists?part=snippet,contentDetails&channelId=${state.channelInfo.id}&maxResults=50&key=${YT_API_KEY}`
+          );
+          const plData = await plRes.json();
+          if (plData.items) {
+            state.playlists = plData.items.map(p => ({
+              id: p.id,
+              title: p.snippet.title,
+              description: p.snippet.description,
+              thumbnail: p.snippet.thumbnails?.high?.url || p.snippet.thumbnails?.medium?.url || '',
+              itemCount: p.contentDetails?.itemCount || 0
+            }));
+            localStorage.setItem(STORAGE_KEYS.CACHE_PLAYLISTS, JSON.stringify(state.playlists));
+          }
+        }
+      } catch (err) {
+        console.error('YouTube Sync Error:', err);
+      } finally {
+        state.loading = false;
+        renderCurrentRoute();
+      }
+    }
+
+    async function syncChannelShorts(channelId) {
+      try {
+        const shortsPlaylistId = channelId.replace(/^UC/, 'UUSH');
+        const res = await fetch(
+          `https://www.googleapis.com/youtube/v3/playlistItems?part=contentDetails&maxResults=30&playlistId=${shortsPlaylistId}&key=${YT_API_KEY}`
+        );
+        const data = await res.json();
+        const shortIds = (data.items || []).map(i => i.contentDetails?.videoId).filter(Boolean);
+
+        if (shortIds.length > 0) {
+          const detailedShorts = await fetchVideosDetailsByIds(shortIds, true);
+          const map = new Map(state.videos.map(v => [v.id, v]));
+          detailedShorts.forEach(s => map.set(s.id, { ...s, isShort: true, explicitShort: true }));
+          state.videos = Array.from(map.values());
+          localStorage.setItem(STORAGE_KEYS.CACHE_VIDEOS, JSON.stringify(state.videos));
+        }
+      } catch (e) {
+        // Fallback relies on detectIsShort
+      }
+    }
+
+    async function fetchVideosDetailsByIds(ids, forceShort = false) {
+      const chunks = [];
+      for (let i = 0; i < ids.length; i += 50) {
+        chunks.push(ids.slice(i, i + 50));
+      }
+      const results = [];
+      for (const chunk of chunks) {
+        const res = await fetch(
+          `https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails,statistics&id=${chunk.join(',')}&key=${YT_API_KEY}`
+        );
+        const data = await res.json();
+        (data.items || []).forEach(item => {
+          const dur = parseISODuration(item.contentDetails?.duration);
+          const obj = {
+            id: item.id,
+            title: item.snippet.title,
+            description: item.snippet.description || '',
+            publishedAt: item.snippet.publishedAt,
+            thumbnail:
+              item.snippet.thumbnails?.maxres?.url ||
+              item.snippet.thumbnails?.high?.url ||
+              item.snippet.thumbnails?.medium?.url ||
+              `https://i.ytimg.com/vi/${item.id}/hqdefault.jpg`,
+            viewCount: parseInt(item.statistics?.viewCount || '0', 10),
+            likeCount: parseInt(item.statistics?.likeCount || '0', 10),
+            durationText: dur.text,
+            durationSeconds: dur.seconds,
+            explicitShort: forceShort
+          };
+          obj.isShort = forceShort || detectIsShort(obj);
+          results.push(obj);
+        });
+      }
+      return results;
+    }
+
+    // ---------------------------------------------------------
+    // 6. VIDEO PLAYBACK & 3-DOT MENU ACTIONS
+    // ---------------------------------------------------------
+    function playVideoInApp(videoId, queueList = null) {
+      const video =
+        state.videos.find(v => v.id === videoId) ||
+        state.deityApiResults.find(v => v.id === videoId);
+      if (!video) return;
+
+      state.activeVideo = video;
+      if (Array.isArray(queueList) && queueList.length > 0) {
+        state.queue = queueList;
+      } else if (state.queue.length === 0) {
+        state.queue = state.videos.slice(0, 20);
+      }
+
+      // Save to Watch History
+      state.history = [
+        { ...video, watchedAt: new Date().toISOString() },
+        ...state.history.filter(h => h.id !== video.id)
+      ].slice(0, 60);
+      localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(state.history));
+
+      // Update Mini Player
+      document.getElementById('mini-player').classList.remove('hidden');
+      document.getElementById('mini-player-thumb').src = video.thumbnail;
+      document.getElementById('mini-player-title').textContent = video.title;
+
+      openActivePlayerModal();
+    }
+
+    function openActivePlayerModal() {
+      const v = state.activeVideo;
+      if (!v) return;
+      const isFav = state.favorites.some(f => f.id === v.id);
+      const related = state.videos.filter(item => item.id !== v.id).slice(0, 8);
+
+      document.getElementById('modal-title').textContent = v.title;
+      document.getElementById('modal-body').innerHTML = `
+        <div class="space-y-4">
+          <div class="relative w-full aspect-video rounded-2xl overflow-hidden bg-black border border-cyan-400/30 shadow-xl">
+            <iframe
+              src="https://www.youtube.com/embed/${v.id}?autoplay=1&rel=0&modestbranding=1"
+              title="${escapeHtml(v.title)}"
+              class="w-full h-full"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+              allowfullscreen>
+            </iframe>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm sm:text-base font-extrabold">${escapeHtml(v.title)}</h3>
+              <p class="text-xs mt-0.5" style="color: var(--text-secondary);">
+                ${formatViews(v.viewCount)} • ${formatDate(v.publishedAt)} • ${v.durationText}
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="playPrevInQueue()" class="px-3 py-2 rounded-xl bg-white/10 text-xs font-bold">⏮ Prev</button>
+              <button onclick="playNextInQueue()" class="px-3 py-2 rounded-xl bg-white/10 text-xs font-bold">⏭ Next</button>
+              <button onclick="toggleFavoriteVideo('${v.id}'); openActivePlayerModal();"
+                      class="px-3 py-2 rounded-xl text-xs font-bold ${isFav ? 'bg-pink-600 text-white' : 'bg-white/10'}">
+                ${isFav ? '❤️ Saved' : '🤍 Favorite'}
+              </button>
+              <button onclick="shareOnWhatsApp('${v.id}')" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">
+                📲 WhatsApp
+              </button>
+              <a href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener noreferrer"
+                 class="px-3 py-2 rounded-xl bg-red-600 text-white text-xs font-bold">
+                ▶ Open on YouTube
+              </a>
+            </div>
+          </div>
+
+          ${related.length > 0 ? `
+            <div class="pt-2 border-t border-white/10 space-y-2">
+              <h4 class="text-xs font-extrabold uppercase tracking-wider text-cyan-300">More from Sandeep Sonic Studio</h4>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                ${related.map(r => `
+                  <button onclick="playVideoInApp('${r.id}')" class="flex items-center gap-2.5 p-2 rounded-xl bg-white/5 hover:bg-white/10 text-left">
+                    <img src="${r.thumbnail}" alt="" class="w-20 h-12 rounded-lg object-cover bg-black shrink-0" />
+                    <div class="min-w-0">
+                      <div class="text-xs font-bold line-clamp-2">${escapeHtml(r.title)}</div>
+                      <div class="text-[10px] mt-0.5" style="color: var(--text-secondary);">${formatViews(r.viewCount)}</div>
+                    </div>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+      document.getElementById('app-modal').classList.remove('hidden');
+    }
+
+    function playNextInQueue() {
+      if (!state.activeVideo || state.queue.length === 0) return;
+      const idx = state.queue.findIndex(v => v.id === state.activeVideo.id);
+      const next = state.queue[(idx + 1) % state.queue.length];
+      if (next) playVideoInApp(next.id, state.queue);
+    }
+
+    function playPrevInQueue() {
+      if (!state.activeVideo || state.queue.length === 0) return;
+      const idx = state.queue.findIndex(v => v.id === state.activeVideo.id);
+      const prev = state.queue[(idx - 1 + state.queue.length) % state.queue.length];
+      if (prev) playVideoInApp(prev.id, state.queue);
+    }
+
+    function closeMiniPlayer() {
+      state.activeVideo = null;
+      document.getElementById('mini-player').classList.add('hidden');
+    }
+
+    // Three-dot Popup Sheet
+    function openVideoActionSheet(videoId) {
+      const v =
+        state.videos.find(item => item.id === videoId) ||
+        state.deityApiResults.find(item => item.id === videoId);
+      if (!v) return;
+      const isFav = state.favorites.some(f => f.id === v.id);
+
+      document.getElementById('action-sheet-content').innerHTML = `
+        <div class="flex items-center gap-3 pb-2 border-b border-white/10">
+          <img src="${v.thumbnail}" alt="" class="w-16 h-11 rounded-xl object-cover bg-black shrink-0" />
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-extrabold line-clamp-2">${escapeHtml(v.title)}</div>
+            <div class="text-[11px]" style="color: var(--text-secondary);">${formatViews(v.viewCount)} • ${v.durationText}</div>
+          </div>
+          <button onclick="closeActionSheet()" class="p-1.5 rounded-lg bg-white/10 text-xs font-bold">✕</button>
+        </div>
+        <div class="grid grid-cols-1 gap-1.5 pt-1 text-xs font-bold">
+          <button onclick="closeActionSheet(); playVideoInApp('${v.id}')" class="w-full p-3 rounded-xl bg-white/5 hover:bg-white/10 text-left">▶️ Play in App</button>
+          <a href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener noreferrer" onclick="closeActionSheet()" class="w-full p-3 rounded-xl bg-white/5 hover:bg-white/10 text-left block">📺 Open Directly on YouTube</a>
+          <button onclick="closeActionSheet(); shareVideoLink('${v.id}')" class="w-full p-3 rounded-xl bg-white/5 hover:bg-white/10 text-left">🔗 Share Video Link</button>
+          <button onclick="closeActionSheet(); shareOnWhatsApp('${v.id}')" class="w-full p-3 rounded-xl bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25 text-left">💬 Share on WhatsApp</button>
+          <button onclick="closeActionSheet(); copyVideoLink('${v.id}')" class="w-full p-3 rounded-xl bg-white/5 hover:bg-white/10 text-left">📋 Copy Video Link</button>
+          <button onclick="closeActionSheet(); toggleFavoriteVideo('${v.id}')" class="w-full p-3 rounded-xl bg-white/5 hover:bg-white/10 text-left">${isFav ? '💔 Remove from Favorites' : '❤️ Add to Favorites'}</button>
+          <button onclick="closeActionSheet(); addToQueue('${v.id}')" class="w-full p-3 rounded-xl bg-white/5 hover:bg-white/10 text-left">➕ Add to Queue</button>
+          <button onclick="closeActionSheet(); openVideoDetailsModal('${v.id}')" class="w-full p-3 rounded-xl bg-white/5 hover:bg-white/10 text-left">ℹ️ View Video Details</button>
+        </div>
+      `;
+      document.getElementById('action-sheet').classList.remove('hidden');
+    }
+
+    function closeActionSheet() {
+      document.getElementById('action-sheet').classList.add('hidden');
+    }
+
+    function toggleFavoriteVideo(videoId) {
+      const v =
+        state.videos.find(item => item.id === videoId) ||
+        state.deityApiResults.find(item => item.id === videoId);
+      if (!v) return;
+      const exists = state.favorites.some(f => f.id === videoId);
+      if (exists) {
+        state.favorites = state.favorites.filter(f => f.id !== videoId);
+        showToast('Removed from Favorites');
+      } else {
+        state.favorites = [v, ...state.favorites];
+        showToast('Added to Favorites ❤️');
+      }
+      localStorage.setItem(STORAGE_KEYS.FAVORITES, JSON.stringify(state.favorites));
+      if (state.currentRoute === 'home' || state.currentRoute === 'favorites') {
+        renderCurrentRoute();
+      }
+    }
+
+    function addToQueue(videoId) {
+      const v = state.videos.find(item => item.id === videoId);
+      if (!v) return;
+      if (!state.queue.some(q => q.id === videoId)) {
+        state.queue.push(v);
+      }
+      showToast('Added to Playback Queue');
+    }
+
+    function openVideoDetailsModal(videoId) {
+      const v = state.videos.find(item => item.id === videoId);
+      if (!v) return;
+      document.getElementById('modal-title').textContent = 'Video Details';
+      document.getElementById('modal-body').innerHTML = `
+        <div class="space-y-3 text-xs leading-relaxed">
+          <img src="${v.thumbnail}" alt="" class="w-full max-h-64 object-cover rounded-2xl bg-black" />
+          <h3 class="text-base font-extrabold">${escapeHtml(v.title)}</h3>
+          <div class="flex flex-wrap gap-2 text-[11px] font-bold">
+            <span class="px-3 py-1 rounded-full bg-cyan-500/20 text-cyan-300">👁️ ${formatViews(v.viewCount)}</span>
+            <span class="px-3 py-1 rounded-full bg-amber-500/20 text-amber-300">📅 ${formatDate(v.publishedAt)}</span>
+            <span class="px-3 py-1 rounded-full bg-pink-500/20 text-pink-300">⏱️ ${v.durationText}</span>
+          </div>
+          <p class="whitespace-pre-line p-3 rounded-2xl bg-white/5" style="color: var(--text-secondary);">
+            ${escapeHtml(v.description || 'Official devotional release by Sandeep Sonic Studio (@SandeepSonicStudio).')}
+          </p>
+        </div>
+      `;
+      document.getElementById('app-modal').classList.remove('hidden');
+    }
+
+    // Sharing Helpers
+    function shareVideoLink(videoId) {
+      const v = state.videos.find(item => item.id === videoId);
+      const url = `https://www.youtube.com/watch?v=${videoId}`;
+      const text = v ? `${v.title} — Sandeep Sonic Studio` : 'Sandeep Sonic Studio';
+      if (navigator.share) {
+        navigator.share({ title: text, text, url }).catch(() => {});
+      } else {
+        copyTextFallback(url);
+        showToast('Video link copied to clipboard!');
+      }
+    }
+
+    function shareOnWhatsApp(videoId) {
+      const v = state.videos.find(item => item.id === videoId);
+      const url = `https://www.youtube.com/watch?v=${videoId}`;
+      const msg = encodeURIComponent(`🙏 *${v ? v.title : 'Sandeep Sonic Studio'}*\nभक्ति संगीत सुनें Sandeep Sonic Studio पर:\n${url}`);
+      window.open(`https://api.whatsapp.com/send?text=${msg}`, '_blank', 'noopener,noreferrer');
+    }
+
+    function copyVideoLink(videoId) {
+      copyTextFallback(`https://www.youtube.com/watch?v=${videoId}`);
+      showToast('Video link copied!');
+    }
+
+    function shareApplication() {
+      const msg = 'भक्ति संगीत का आनंद लेने के लिए Sandeep Sonic Studio से जुड़ें। हमारे नए भक्ति गीत, भजन और वीडियो देखें। https://www.youtube.com/@SandeepSonicStudio';
+      if (navigator.share) {
+        navigator.share({ title: 'Sandeep Sonic Studio', text: msg, url: CHANNEL_URL }).catch(() => {});
+      } else {
+        copyTextFallback(msg);
+        showToast('App share message copied!');
+      }
+    }
+
+    function copyTextFallback(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    // ---------------------------------------------------------
+    // 7. RIGHT SIDE DRAWER & POPUP MODAL NAVIGATION
+    // ---------------------------------------------------------
+    const DRAWER_MENU_ITEMS = [
+      { id: 'home', icon: '🏠', label: 'Home' },
+      { id: 'all_videos', icon: '🎬', label: 'All Videos', popup: true },
+      { id: 'latest_videos', icon: '🆕', label: 'Latest Videos', popup: true },
+      { id: 'shorts', icon: '📱', label: 'YouTube Shorts', popup: true },
+      { id: 'most_viewed', icon: '🔥', label: 'Most Viewed Videos', popup: true },
+      { id: 'playlists', icon: '🎶', label: 'Playlists', popup: true },
+      { id: 'bhakti_geet', icon: '🪔', label: 'Bhakti Geet', popup: true },
+      { id: 'bhagwan_search', icon: '🙏', label: 'Search by Bhagwan', popup: true },
+      { id: 'favorites', icon: '❤️', label: 'Favorites', popup: true },
+      { id: 'history', icon: '🕒', label: 'Watch History', popup: true },
+      { id: 'continue_watching', icon: '⏯️', label: 'Continue Watching', popup: true },
+      { id: 'recently_played', icon: '🎧', label: 'Recently Played', popup: true },
+      { id: 'share_app', icon: '📲', label: 'Share Application', action: () => shareApplication() },
+      { id: 'subscribe', icon: '🔔', label: 'Subscribe to Channel', action: () => window.open(`${CHANNEL_URL}?sub_confirmation=1`, '_blank', 'noopener,noreferrer') },
+      { id: 'about', icon: '🎙️', label: 'About Channel', popup: true },
+      { id: 'contact', icon: '✉️', label: 'Contact Us', popup: true },
+      { id: 'settings', icon: '⚙️', label: 'Settings', popup: true },
+      { id: 'privacy', icon: '🛡️', label: 'Privacy Policy', popup: true },
+      { id: 'terms', icon: '📜', label: 'Terms and Conditions', popup: true }
+    ];
+
+    function renderDrawerMenu() {
+      const list = document.getElementById('drawer-menu-list');
+      list.innerHTML = DRAWER_MENU_ITEMS.map(item => `
+        <button onclick="handleMenuItemClick('${item.id}')"
+                class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold hover:bg-white/10 transition text-left">
+          <span class="text-base">${item.icon}</span>
+          <span class="flex-1">${item.label}</span>
+          <span class="text-[10px] opacity-50">›</span>
+        </button>
+      `).join('');
+    }
+
+    function toggleDrawer(open) {
+      const drawer = document.getElementById('side-drawer');
+      const backdrop = document.getElementById('drawer-backdrop');
+      if (open) {
+        backdrop.classList.remove('hidden');
+        drawer.classList.remove('translate-x-full');
+      } else {
+        drawer.classList.add('translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    function handleMenuItemClick(id) {
+      toggleDrawer(false);
+      const item = DRAWER_MENU_ITEMS.find(m => m.id === id);
+      if (!item) return;
+      if (item.action) {
+        item.action();
+        return;
+      }
+      if (id === 'home') {
+        navigateTo('home');
+        return;
+      }
+      // Open selected menu option inside clean popup modal window
+      openSectionInPopup(id, `${item.icon} ${item.label}`);
+    }
+
+    function openSectionInPopup(routeId, title) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = renderRouteHTML(routeId, true);
+      document.getElementById('app-modal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('app-modal').classList.add('hidden');
+    }
+
+    function navigateTo(routeId) {
+      closeModal();
+      state.currentRoute = routeId;
+      updateBottomNavHighlight();
+      renderCurrentRoute();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateBottomNavHighlight() {
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === state.currentRoute;
+        btn.style.color = active ? 'var(--accent-primary)' : 'var(--text-secondary)';
+      });
+    }
+
+    function openLatestNotificationsPopup() {
+      openSectionInPopup('latest_videos', '🔔 Latest Uploads — Sandeep Sonic Studio');
+    }
+
+    // ---------------------------------------------------------
+    // 8. UI COMPONENTS (CARDS & SHELVES)
+    // ---------------------------------------------------------
+    function renderVideoCard(v, rank = null) {
+      return `
+        <div class="theme-card rounded-2xl overflow-hidden flex flex-col">
+          <div class="relative aspect-video bg-black cursor-pointer group" onclick="playVideoInApp('${v.id}')">
+            <img src="${v.thumbnail}" alt="${escapeHtml(v.title)}" loading="lazy"
+                 class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+            ${rank !== null ? `
+              <span class="absolute top-2 left-2 px-2.5 py-0.5 rounded-lg text-[11px] font-black bg-amber-400 text-black shadow">
+                #${rank}
+              </span>
+            ` : ''}
+            ${v.isShort ? `
+              <span class="absolute top-2 left-2 px-2 py-0.5 rounded-md text-[10px] font-black bg-pink-600 text-white">
+                SHORTS
+              </span>
+            ` : ''}
+            <span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-md text-[10px] font-bold bg-black/80 text-white">
+              ${v.durationText}
+            </span>
+          </div>
+          <div class="p-3 flex items-start justify-between gap-2 flex-1">
+            <div onclick="playVideoInApp('${v.id}')" class="cursor-pointer min-w-0 flex-1">
+              <h3 class="text-xs sm:text-sm font-extrabold line-clamp-2 leading-snug">${escapeHtml(v.title)}</h3>
+              <p class="text-[11px] mt-1" style="color: var(--text-secondary);">
+                ${formatViews(v.viewCount)} • ${formatDate(v.publishedAt)}
+              </p>
+            </div>
+            <button onclick="openVideoActionSheet('${v.id}')"
+                    aria-label="More options"
+                    class="p-1.5 rounded-lg hover:bg-white/10 text-base font-bold shrink-0">
+              ⋮
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderHorizontalShelf(title, videos, viewAllRoute) {
+      if (!videos || videos.length === 0) return '';
+      return `
+        <section class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm sm:text-base font-black tracking-tight">${title}</h2>
+            <button onclick="navigateTo('${viewAllRoute}')"
+                    class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10"
+                    style="color: var(--accent-primary);">
+              View All ›
+            </button>
+          </div>
+          <div class="flex gap-3 overflow-x-auto no-scrollbar pb-1">
+            ${videos.slice(0, 10).map(v => `
+              <div class="w-60 sm:w-64 shrink-0">
+                ${renderVideoCard(v)}
+              </div>
+            `).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    // ---------------------------------------------------------
+    // 9. BHAGWAN SEARCH LOGIC (WITH LIVE YOUTUBE CHANNEL SEARCH)
+    // ---------------------------------------------------------
+    async function selectBhagwanCategory(bhagwanId, inPopup = false) {
+      const cat = BHAGWAN_CATEGORIES.find(c => c.id === bhagwanId);
+      if (!cat) return;
+      state.selectedBhagwan = cat;
+      state.deitySearchLoading = true;
+      if (inPopup) {
+        document.getElementById('modal-body').innerHTML = renderRouteHTML('bhagwan_search', true);
+      } else {
+        renderCurrentRoute();
+      }
+
+      // Live YouTube Channel Search for this Bhagwan if channel ID is available
+      if (state.channelInfo?.id) {
+        try {
+          const q = encodeURIComponent(cat.keywords[0]);
+          const res = await fetch(
+            `https://www.googleapis.com/youtube/v3/search?part=snippet&channelId=${state.channelInfo.id}&q=${q}&type=video&maxResults=20&key=${YT_API_KEY}`
+          );
+          const data = await res.json();
+          const ids = (data.items || []).map(i => i.id?.videoId).filter(Boolean);
+          if (ids.length > 0) {
+            state.deityApiResults = await fetchVideosDetailsByIds(ids);
+          } else {
+            state.deityApiResults = [];
+          }
+        } catch (e) {
+          state.deityApiResults = [];
+        }
+      }
+      state.deitySearchLoading = false;
+      if (inPopup) {
+        document.getElementById('modal-body').innerHTML = renderRouteHTML('bhagwan_search', true);
+      } else {
+        renderCurrentRoute();
+      }
+    }
+
+    function getBhagwanMatchedVideos(cat) {
+      if (!cat) return [];
+      const localMatches = state.videos.filter(v => {
+        const hay = `${v.title} ${v.description}`.toLowerCase();
+        return cat.keywords.some(kw => hay.includes(kw.toLowerCase()));
+      });
+      const map = new Map();
+      localMatches.forEach(v => map.set(v.id, v));
+      state.deityApiResults.forEach(v => map.set(v.id, v));
+      return Array.from(map.values());
+    }
+
+    // ---------------------------------------------------------
+    // 10. ROUTE RENDERERS
+    // ---------------------------------------------------------
+    function renderCurrentRoute() {
+      const container = document.getElementById('app-content');
+      container.innerHTML = renderRouteHTML(state.currentRoute, false);
+    }
+
+    function renderRouteHTML(route, inPopup = false) {
+      const allVideos = state.videos;
+      const shortsList = allVideos.filter(v => v.isShort || detectIsShort(v));
+      const mostViewed = [...allVideos].sort((a, b) => b.viewCount - a.viewCount);
+      const bhaktiGeet = allVideos.filter(v => {
+        const t = `${v.title} ${v.description}`.toLowerCase();
+        return t.includes('bhajan') || t.includes('geet') || t.includes('aarti') || t.includes('भजन') || t.includes('गीत') || t.includes('आरती');
+      });
+
+      // --- HOME SCREEN ---
+      if (route === 'home') {
+        const logoUrl = state.channelInfo?.thumbnail || getCircularStudioLogoFallback();
+        return `
+          <!-- Welcome Hero Banner -->
+          <section class="glass-panel rounded-3xl p-4 sm:p-6 flex flex-col sm:flex-row items-center gap-4 sm:gap-6 relative overflow-hidden">
+            <div class="logo-halo w-24 h-24 sm:w-28 sm:h-28 p-1 rounded-full bg-gradient-to-tr from-amber-400 via-cyan-400 to-pink-500 shrink-0">
+              <img src="${logoUrl}" onerror="this.src='${getCircularStudioLogoFallback()}'"
+                   alt="Sandeep Sonic Studio" class="w-full h-full rounded-full object-cover bg-black" />
+            </div>
+            <div class="text-center sm:text-left space-y-1.5 flex-1">
+              <span class="inline-block px-3 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-400/20 text-amber-300 border border-amber-400/30">
+                @SandeepSonicStudio • Official Bhakti App
+              </span>
+              <h1 class="text-xl sm:text-2xl font-black">Sandeep Sonic Studio</h1>
+              <p class="text-xs sm:text-sm font-semibold" style="color: var(--text-secondary);">
+                भक्ति संगीत की दुनिया में आपका स्वागत है।
+              </p>
+              <div class="flex flex-wrap justify-center sm:justify-start gap-2 pt-2">
+                <button onclick="navigateTo('bhagwan_search')"
+                        class="px-4 py-2 rounded-xl text-xs font-extrabold text-black shadow transition active:scale-95"
+                        style="background: linear-gradient(135deg, #ffd000, #00f0ff);">
+                  🙏 Search by Bhagwan
+                </button>
+                <a href="${CHANNEL_URL}?sub_confirmation=1" target="_blank" rel="noopener noreferrer"
+                   class="px-4 py-2 rounded-xl text-xs font-bold bg-red-600 text-white shadow">
+                  🔔 Subscribe @SandeepSonicStudio
+                </a>
+              </div>
+            </div>
+          </section>
+
+          <!-- Quick Bhagwan Pills (Clean Devotional Icon Pills without Thumbnails) -->
+          <section class="space-y-2">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm sm:text-base font-black">🙏 आप किस भगवान का भजन सुनना चाहते हैं?</h2>
+              <button onclick="navigateTo('bhagwan_search')" class="text-xs font-extrabold" style="color: var(--accent-primary);">All 14 ›</button>
+            </div>
+            <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+              ${BHAGWAN_CATEGORIES.map(cat => `
+                <button onclick="state.selectedBhagwan = BHAGWAN_CATEGORIES.find(c=>c.id==='${cat.id}'); navigateTo('bhagwan_search'); selectBhagwanCategory('${cat.id}');"
+                        class="px-3.5 py-2 rounded-2xl theme-card flex items-center gap-2 shrink-0 text-xs font-extrabold">
+                  <span>${cat.icon}</span>
+                  <span>${cat.name}</span>
+                </button>
+              `).join('')}
+            </div>
+          </section>
+
+          ${state.loading && allVideos.length === 0 ? `
+            <div class="text-center py-12 text-xs font-bold text-cyan-300">Loading @SandeepSonicStudio Bhajans & Videos...</div>
+          ` : ''}
+
+          ${renderHorizontalShelf('🆕 Latest Videos', allVideos, 'latest_videos')}
+          ${renderHorizontalShelf('📱 Latest Shorts', shortsList, 'shorts')}
+          ${renderHorizontalShelf('🔥 Most Viewed Videos', mostViewed, 'most_viewed')}
+          ${renderHorizontalShelf('🪔 Popular Bhakti Geet', bhaktiGeet.length ? bhaktiGeet : allVideos, 'bhakti_geet')}
+          ${renderHorizontalShelf('✨ Recently Uploaded', allVideos.slice(0, 12), 'latest_videos')}
+
+          <!-- All Playlists Shelf -->
+          ${state.playlists.length > 0 ? `
+            <section class="space-y-2.5">
+              <div class="flex items-center justify-between">
+                <h2 class="text-sm sm:text-base font-black">🎶 All Playlists</h2>
+                <button onclick="navigateTo('playlists')" class="text-xs font-extrabold" style="color: var(--accent-primary);">View All ›</button>
+              </div>
+              <div class="flex gap-3 overflow-x-auto no-scrollbar pb-1">
+                ${state.playlists.slice(0, 10).map(pl => `
+                  <button onclick="openPlaylistDetails('${pl.id}')" class="w-56 shrink-0 theme-card rounded-2xl overflow-hidden text-left">
+                    <div class="relative aspect-video bg-black">
+                      <img src="${pl.thumbnail}" alt="${escapeHtml(pl.title)}" class="w-full h-full object-cover" />
+                      <span class="absolute bottom-2 right-2 px-2 py-0.5 rounded bg-black/80 text-[10px] font-bold text-white">${pl.itemCount} videos</span>
+                    </div>
+                    <div class="p-3">
+                      <div class="text-xs font-extrabold line-clamp-1">${escapeHtml(pl.title)}</div>
+                    </div>
+                  </button>
+                `).join('')}
+              </div>
+            </section>
+          ` : ''}
+
+          ${renderHorizontalShelf('🌟 Recommended Bhajans', [...allVideos].reverse(), 'all_videos')}
+          ${state.history.length > 0 ? renderHorizontalShelf('⏯️ Continue Watching', state.history, 'continue_watching') : ''}
+          ${state.history.length > 0 ? renderHorizontalShelf('🎧 Recently Played', state.history, 'recently_played') : ''}
+          ${state.favorites.length > 0 ? renderHorizontalShelf('❤️ Your Favorites', state.favorites, 'favorites') : ''}
+        `;
+      }
+
+      // --- ALL VIDEOS ---
+      if (route === 'all_videos') {
+        const sorted = state.sortOrder === 'oldest' ? [...allVideos].reverse() : allVideos;
+        return `
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-lg font-black">🎬 All Channel Videos (${sorted.length})</h2>
+              <div class="flex gap-2">
+                <button onclick="state.sortOrder='latest'; ${inPopup ? "openSectionInPopup('all_videos','🎬 All Videos')" : 'renderCurrentRoute()'}"
+                        class="px-3 py-1.5 rounded-xl text-xs font-bold ${state.sortOrder === 'latest' ? 'bg-cyan-400 text-black' : 'bg-white/10'}">Latest First</button>
+                <button onclick="state.sortOrder='oldest'; ${inPopup ? "openSectionInPopup('all_videos','🎬 All Videos')" : 'renderCurrentRoute()'}"
+                        class="px-3 py-1.5 rounded-xl text-xs font-bold ${state.sortOrder === 'oldest' ? 'bg-cyan-400 text-black' : 'bg-white/10'}">Oldest First</button>
+                <button onclick="fetchYouTubeChannelData(false)" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white/10">🔄 Refresh</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${sorted.map(v => renderVideoCard(v)).join('')}
+            </div>
+            ${state.nextPageToken ? `
+              <div class="text-center pt-2">
+                <button onclick="fetchYouTubeChannelData(true)" class="px-6 py-2.5 rounded-2xl bg-cyan-400 text-black text-xs font-black">
+                  Load More Videos
+                </button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      // --- LATEST VIDEOS ---
+      if (route === 'latest_videos') {
+        return `
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-lg font-black">🆕 Latest Videos</h2>
+              <button onclick="fetchYouTubeChannelData(false)" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white/10">🔄 Sync Now</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${allVideos.map(v => renderVideoCard(v)).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      // --- YOUTUBE SHORTS ---
+      if (route === 'shorts') {
+        const activeShort = shortsList[state.shortsIndex] || shortsList[0];
+        return `
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-lg font-black">📱 YouTube Shorts (${shortsList.length})</h2>
+              <span class="text-xs font-bold text-pink-400">@SandeepSonicStudio Shorts</span>
+            </div>
+
+            ${activeShort ? `
+              <div class="max-w-sm mx-auto glass-panel rounded-3xl overflow-hidden border border-pink-500/40">
+                <div class="relative aspect-[9/16] bg-black">
+                  <iframe
+                    src="https://www.youtube.com/embed/${activeShort.id}?autoplay=0&rel=0"
+                    title="${escapeHtml(activeShort.title)}"
+                    class="w-full h-full"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowfullscreen>
+                  </iframe>
+                </div>
+                <div class="p-3.5 space-y-2.5">
+                  <h3 class="text-xs font-extrabold line-clamp-2">${escapeHtml(activeShort.title)}</h3>
+                  <div class="flex items-center justify-between gap-2">
+                    <button onclick="state.shortsIndex = (state.shortsIndex - 1 + ${shortsList.length}) % ${shortsList.length}; ${inPopup ? "openSectionInPopup('shorts','📱 YouTube Shorts')" : 'renderCurrentRoute()'}"
+                            class="px-3 py-1.5 rounded-xl bg-white/10 text-xs font-bold">⬆️ Prev</button>
+                    <button onclick="shareOnWhatsApp('${activeShort.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">📲 Share</button>
+                    <button onclick="toggleFavoriteVideo('${activeShort.id}')" class="px-3 py-1.5 rounded-xl bg-pink-600 text-white text-xs font-bold">❤️</button>
+                    <a href="https://www.youtube.com/shorts/${activeShort.id}" target="_blank" rel="noopener noreferrer"
+                       class="px-3 py-1.5 rounded-xl bg-red-600 text-white text-xs font-bold">YouTube</a>
+                    <button onclick="state.shortsIndex = (state.shortsIndex + 1) % ${shortsList.length}; ${inPopup ? "openSectionInPopup('shorts','📱 YouTube Shorts')" : 'renderCurrentRoute()'}"
+                            class="px-3 py-1.5 rounded-xl bg-white/10 text-xs font-bold">⬇️ Next</button>
+                  </div>
+                </div>
+              </div>
+            ` : '<p class="text-xs text-center py-8">No Shorts found yet. Tap Refresh in All Videos to sync.</p>'}
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+              ${shortsList.map((s, idx) => `
+                <button onclick="state.shortsIndex=${idx}; ${inPopup ? "openSectionInPopup('shorts','📱 YouTube Shorts')" : 'renderCurrentRoute()'}"
+                        class="theme-card rounded-2xl overflow-hidden text-left">
+                  <div class="relative aspect-[9/16] bg-black">
+                    <img src="${s.thumbnail}" alt="" class="w-full h-full object-cover" />
+                    <span class="absolute bottom-2 left-2 right-2 text-[11px] font-extrabold text-white drop-shadow line-clamp-2">${escapeHtml(s.title)}</span>
+                  </div>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      // --- MOST VIEWED ---
+      if (route === 'most_viewed') {
+        const filtered = state.mostViewedFilter === 'recent'
+          ? [...allVideos].slice(0, 20).sort((a, b) => b.viewCount - a.viewCount)
+          : mostViewed;
+        return `
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-lg font-black">🔥 Most Viewed Videos</h2>
+              <div class="flex gap-2">
+                <button onclick="state.mostViewedFilter='all'; ${inPopup ? "openSectionInPopup('most_viewed','🔥 Most Viewed')" : 'renderCurrentRoute()'}"
+                        class="px-3 py-1.5 rounded-xl text-xs font-bold ${state.mostViewedFilter === 'all' ? 'bg-amber-400 text-black' : 'bg-white/10'}">All Time</button>
+                <button onclick="state.mostViewedFilter='recent'; ${inPopup ? "openSectionInPopup('most_viewed','🔥 Most Viewed')" : 'renderCurrentRoute()'}"
+                        class="px-3 py-1.5 rounded-xl text-xs font-bold ${state.mostViewedFilter === 'recent' ? 'bg-amber-400 text-black' : 'bg-white/10'}">Recently Uploaded</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${filtered.map((v, i) => renderVideoCard(v, i + 1)).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      // --- PLAYLISTS ---
+      if (route === 'playlists') {
+        return `
+          <div class="space-y-4">
+            <h2 class="text-lg font-black">🎶 Official Channel Playlists (${state.playlists.length})</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${state.playlists.map(pl => `
+                <div class="theme-card rounded-2xl overflow-hidden flex flex-col">
+                  <div onclick="openPlaylistDetails('${pl.id}')" class="relative aspect-video bg-black cursor-pointer">
+                    <img src="${pl.thumbnail}" alt="${escapeHtml(pl.title)}" class="w-full h-full object-cover" />
+                    <span class="absolute bottom-2 right-2 px-2.5 py-1 rounded-lg bg-black/80 text-xs font-extrabold text-amber-300">
+                      ${pl.itemCount} Videos
+                    </span>
+                  </div>
+                  <div class="p-3.5 flex-1 flex flex-col justify-between gap-2">
+                    <div>
+                      <h3 class="text-sm font-extrabold">${escapeHtml(pl.title)}</h3>
+                      <p class="text-xs line-clamp-2 mt-1" style="color: var(--text-secondary);">${escapeHtml(pl.description || 'Official Sandeep Sonic Studio Playlist')}</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2 pt-1">
+                      <button onclick="openPlaylistDetails('${pl.id}')" class="px-3 py-1.5 rounded-xl bg-cyan-400 text-black text-xs font-extrabold">▶ Open Playlist</button>
+                      <a href="https://www.youtube.com/playlist?list=${pl.id}" target="_blank" rel="noopener noreferrer"
+                         class="px-3 py-1.5 rounded-xl bg-white/10 text-xs font-bold">YouTube</a>
+                    </div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      // --- BHAKTI GEET ---
+      if (route === 'bhakti_geet') {
+        const list = bhaktiGeet.length ? bhaktiGeet : allVideos;
+        return `
+          <div class="space-y-4">
+            <h2 class="text-lg font-black">🪔 Bhakti Geet & Bhajans (${list.length})</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${list.map(v => renderVideoCard(v)).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      // --- SEARCH BY BHAGWAN (14 DEVOTIONAL CARDS WITHOUT THUMBNAIL IMAGES) ---
+      if (route === 'bhagwan_search') {
+        const matched = state.selectedBhagwan ? getBhagwanMatchedVideos(state.selectedBhagwan) : [];
+        return `
+          <div class="space-y-5">
+            <div class="text-center space-y-1">
+              <h2 class="text-lg sm:text-xl font-black text-amber-300">आप किस भगवान का भजन सुनना चाहते हैं?</h2>
+              <p class="text-xs" style="color: var(--text-secondary);">अपनी पसंद के देवी-देवता पर टैप करें और Sandeep Sonic Studio के भजन सुनें</p>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+              ${BHAGWAN_CATEGORIES.map(cat => {
+                const isSelected = state.selectedBhagwan?.id === cat.id;
+                return `
+                  <button onclick="selectBhagwanCategory('${cat.id}', ${inPopup})"
+                          class="theme-card rounded-2xl p-4 flex flex-col items-center justify-center text-center gap-2 transition ${isSelected ? 'ring-2 ring-amber-400 bg-amber-400/10' : ''}">
+                    <span class="text-3xl">${cat.icon}</span>
+                    <span class="text-xs sm:text-sm font-extrabold">${cat.name}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            ${state.selectedBhagwan ? `
+              <div class="pt-3 border-t border-white/10 space-y-3">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-base font-black text-cyan-300">
+                    ${state.selectedBhagwan.icon} ${state.selectedBhagwan.name} के भजन (${matched.length})
+                  </h3>
+                  <button onclick="state.selectedBhagwan=null; ${inPopup ? "openSectionInPopup('bhagwan_search','🙏 Search by Bhagwan')" : 'renderCurrentRoute()'}"
+                          class="text-xs font-bold px-2.5 py-1 rounded-lg bg-white/10">Clear</button>
+                </div>
+
+                ${state.deitySearchLoading ? `
+                  <p class="text-xs text-center py-6 text-amber-300 font-bold">Searching @SandeepSonicStudio bhajans...</p>
+                ` : matched.length > 0 ? `
+                  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    ${matched.map(v => renderVideoCard(v)).join('')}
+                  </div>
+                ` : `
+                  <p class="text-xs text-center py-6" style="color: var(--text-secondary);">
+                    No direct match found for ${state.selectedBhagwan.name}. Try another deity or use Main Search.
+                  </p>
+                `}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      // --- MAIN SEARCH ---
+      if (route === 'search') {
+        const q = state.searchQuery.trim().toLowerCase();
+        const results = q
+          ? allVideos.filter(v => `${v.title} ${v.description}`.toLowerCase().includes(q))
+          : [];
+        return `
+          <div class="space-y-4">
+            <h2 class="text-lg font-black">🔍 Search Bhajans & Videos</h2>
+            <div class="flex gap-2">
+              <input type="text"
+                     value="${escapeHtml(state.searchQuery)}"
+                     oninput="state.searchQuery=this.value; renderCurrentRoute();"
+                     placeholder="भगवान या भजन का नाम लिखें..."
+                     class="flex-1 px-4 py-3 rounded-2xl bg-white/10 border border-cyan-400/30 text-sm outline-none" />
+              ${state.searchQuery ? `
+                <button onclick="state.searchQuery=''; renderCurrentRoute();" class="px-4 py-3 rounded-2xl bg-white/10 text-xs font-bold">Clear</button>
+              ` : ''}
+            </div>
+            ${q ? `
+              <p class="text-xs font-bold text-cyan-300">Showing ${results.length} results for "${escapeHtml(state.searchQuery)}"</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                ${results.map(v => renderVideoCard(v)).join('')}
+              </div>
+            ` : `
+              <p class="text-xs" style="color: var(--text-secondary);">Search by Bhajan name, Bhagwan name, Aarti, or Festival.</p>
+            `}
+          </div>
+        `;
+      }
+
+      // --- FAVORITES ---
+      if (route === 'favorites') {
+        return `
+          <div class="space-y-4">
+            <h2 class="text-lg font-black">❤️ Your Favorites (${state.favorites.length})</h2>
+            ${state.favorites.length > 0 ? `
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                ${state.favorites.map(v => renderVideoCard(v)).join('')}
+              </div>
+            ` : '<p class="text-xs py-8 text-center" style="color: var(--text-secondary);">No favorite bhajans saved yet. Tap the three-dot menu on any video to save it.</p>'}
+          </div>
+        `;
+      }
+
+      // --- WATCH HISTORY / CONTINUE WATCHING / RECENTLY PLAYED ---
+      if (route === 'history' || route === 'continue_watching' || route === 'recently_played') {
+        return `
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-lg font-black">🕒 Watch History (${state.history.length})</h2>
+              ${state.history.length > 0 ? `
+                <button onclick="state.history=[]; localStorage.removeItem('${STORAGE_KEYS.HISTORY}'); ${inPopup ? "openSectionInPopup('history','🕒 Watch History')" : 'renderCurrentRoute()'}"
+                        class="px-3 py-1.5 rounded-xl bg-red-500/20 text-red-300 text-xs font-bold">Clear History</button>
+              ` : ''}
+            </div>
+            ${state.history.length > 0 ? `
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                ${state.history.map(v => renderVideoCard(v)).join('')}
+              </div>
+            ` : '<p class="text-xs py-8 text-center" style="color: var(--text-secondary);">Your watch history is empty.</p>'}
+          </div>
+        `;
+      }
+
+      // --- ABOUT CHANNEL ---
+      if (route === 'about') {
+        const ch = state.channelInfo || {};
+        const logoUrl = ch.thumbnail || getCircularStudioLogoFallback();
+        return `
+          <div class="space-y-4 text-center">
+            <div class="logo-halo w-28 h-28 mx-auto p-1 rounded-full bg-gradient-to-tr from-amber-400 via-cyan-400 to-pink-500">
+              <img src="${logoUrl}" onerror="this.src='${getCircularStudioLogoFallback()}'"
+                   alt="Sandeep Sonic Studio" class="w-full h-full rounded-full object-cover bg-black" />
+            </div>
+            <div>
+              <h2 class="text-xl font-black">Sandeep Sonic Studio</h2>
+              <p class="text-xs font-bold text-amber-300">@SandeepSonicStudio • भक्ति संगीत संसार</p>
+            </div>
+            ${ch.subscriberCount ? `
+              <div class="flex justify-center gap-3 text-xs font-extrabold">
+                <span class="px-3 py-1.5 rounded-xl bg-white/10">👥 ${Number(ch.subscriberCount).toLocaleString('en-IN')} Subscribers</span>
+                <span class="px-3 py-1.5 rounded-xl bg-white/10">🎬 ${Number(ch.videoCount || 0).toLocaleString('en-IN')} Videos</span>
+              </div>
+            ` : ''}
+            <p class="text-xs leading-relaxed max-w-xl mx-auto whitespace-pre-line" style="color: var(--text-secondary);">
+              ${escapeHtml(ch.description || 'Welcome to Sandeep Sonic Studio — Devotional Bhajans, Bhakti Geet, Aarti & Spiritual Music.')}
+            </p>
+            <div class="flex flex-wrap justify-center gap-2 pt-2">
+              <a href="${CHANNEL_URL}" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-white/10 text-xs font-bold">🌐 Visit Channel</a>
+              <a href="${CHANNEL_URL}?sub_confirmation=1" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-red-600 text-white text-xs font-bold">🔔 Subscribe</a>
+              <button onclick="shareApplication()" class="px-4 py-2 rounded-xl bg-cyan-400 text-black text-xs font-extrabold">📲 Share Channel</button>
+            </div>
+          </div>
+        `;
+      }
+
+      // --- SETTINGS (WITH ANDROID MOBILE DOWNLOAD OPTION) ---
+      if (route === 'settings') {
+        return `
+          <div class="space-y-4">
+            <h2 class="text-lg font-black">⚙️ Settings & Preferences</h2>
+
+            <!-- Theme Selector -->
+            <div class="theme-card rounded-3xl p-4 sm:p-5 space-y-3">
+              <h3 class="text-sm font-extrabold">🎨 App Theme & Color Modes</h3>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                ${Object.entries(THEMES).map(([key, val]) => `
+                  <button onclick="state.theme='${key}'; localStorage.setItem('${STORAGE_KEYS.THEME}','${key}'); applyTheme('${key}'); ${inPopup ? "openSectionInPopup('settings','⚙️ Settings')" : 'renderCurrentRoute()'}"
+                          class="p-2.5 rounded-xl text-xs font-extrabold border text-left ${state.theme === key ? 'border-cyan-400 bg-cyan-400/15' : 'border-white/10 bg-white/5'}">
+                    ${val.label}
+                  </button>
+                `).join('')}
+              </div>
+              <div class="flex items-center gap-3 pt-1">
+                <label class="text-xs font-bold">Custom Accent Color:</label>
+                <input type="color" value="${state.customAccent}"
+                       onchange="state.customAccent=this.value; state.theme='custom'; localStorage.setItem('${STORAGE_KEYS.CUSTOM_ACCENT}',this.value); localStorage.setItem('${STORAGE_KEYS.THEME}','custom'); applyTheme('custom',this.value);"
+                       class="w-9 h-9 rounded-lg cursor-pointer bg-transparent" />
+              </div>
+            </div>
+
+            <!-- Download App for Android Mobile -->
+            <div class="theme-card rounded-3xl p-4 sm:p-5 space-y-3">
+              <h3 class="text-sm font-extrabold">📱 Download App for Android Mobile</h3>
+              <p class="text-xs" style="color: var(--text-secondary);">
+                Install <strong>Sandeep Sonic Studio</strong> directly on your Android mobile phone for quick access to bhajans and devotional videos.
+              </p>
+              <div class="flex flex-wrap gap-2">
+                <button id="install-app-btn" onclick="triggerInstallApp()" class="px-4 py-2 rounded-xl text-xs font-extrabold text-white bg-gradient-to-r from-emerald-500 to-teal-600 shadow flex items-center gap-2">
+                  <img src="${state.channelInfo?.thumbnail || getCircularStudioLogoFallback()}" onerror="this.src='${getCircularStudioLogoFallback()}'" alt="" class="w-4 h-4 rounded-full object-cover bg-black" />
+                  <span>Install App</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Storage & Data Management -->
+            <div class="theme-card rounded-3xl p-4 sm:p-5 space-y-3">
+              <h3 class="text-sm font-extrabold">🧹 Storage & Cache</h3>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="state.history=[]; localStorage.removeItem('${STORAGE_KEYS.HISTORY}'); showToast('Watch history cleared');"
+                        class="px-3.5 py-2 rounded-xl bg-white/10 text-xs font-bold">Clear Watch History</button>
+                <button onclick="localStorage.removeItem('${STORAGE_KEYS.CACHE_VIDEOS}'); fetchYouTubeChannelData(false); showToast('Refreshing channel cache...');"
+                        class="px-3.5 py-2 rounded-xl bg-white/10 text-xs font-bold">Refresh Channel Cache</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // --- CONTACT US ---
+      if (route === 'contact') {
+        return `
+          <div class="space-y-3 text-xs leading-relaxed">
+            <h2 class="text-lg font-black">✉️ Contact Us</h2>
+            <p>For devotional music collaborations, bhajan requests, or inquiries regarding <strong>Sandeep Sonic Studio</strong>:</p>
+            <div class="p-4 rounded-2xl bg-white/5 space-y-2">
+              <p><strong>Official YouTube Channel:</strong> @SandeepSonicStudio</p>
+              <p><strong>Channel URL:</strong> <a href="${CHANNEL_URL}" target="_blank" rel="noopener noreferrer" class="text-cyan-300 underline">${CHANNEL_URL}</a></p>
+            </div>
+          </div>
+        `;
+      }
+
+      // --- PRIVACY POLICY ---
+      if (route === 'privacy') {
+        return `
+          <div class="space-y-3 text-xs leading-relaxed" style="color: var(--text-secondary);">
+            <h2 class="text-lg font-black text-white">🛡️ Privacy Policy</h2>
+            <p><strong>Sandeep Sonic Studio</strong> is an independent devotional music application built for the official Sandeep Sonic Studio YouTube channel (<code>@SandeepSonicStudio</code>) and is not an official product of YouTube or Google LLC.</p>
+            <p>We do not collect, sell, or transmit your personal information. Favorites, watch history, and theme preferences are stored locally on your device.</p>
+            <p>Video streaming and metadata are provided through official YouTube Data API v3 and embedded YouTube player services subject to YouTube Terms of Service and Google Privacy Policy.</p>
+          </div>
+        `;
+      }
+
+      // --- TERMS & CONDITIONS ---
+      if (route === 'terms') {
+        return `
+          <div class="space-y-3 text-xs leading-relaxed" style="color: var(--text-secondary);">
+            <h2 class="text-lg font-black text-white">📜 Terms and Conditions</h2>
+            <p>All bhajans, devotional videos, thumbnails, and playlists accessible in this application are streamed directly from the official <strong>Sandeep Sonic Studio</strong> YouTube channel via official YouTube APIs.</p>
+            <p>Users may stream, share links, and organize playlists for personal devotional enjoyment. Downloading or redistributing copyrighted YouTube media files is prohibited.</p>
+          </div>
+        `;
+      }
+
+      return '';
+    }
+
+    // ---------------------------------------------------------
+    // 11. PLAYLIST DETAILS POPUP
+    // ---------------------------------------------------------
+    async function openPlaylistDetails(playlistId) {
+      const pl = state.playlists.find(p => p.id === playlistId);
+      document.getElementById('modal-title').textContent = pl ? `🎶 ${pl.title}` : '🎶 Playlist';
+      document.getElementById('modal-body').innerHTML = '<p class="text-xs text-center py-8 text-cyan-300">Loading playlist videos...</p>';
+      document.getElementById('app-modal').classList.remove('hidden');
+
+      try {
+        const res = await fetch(
+          `https://www.googleapis.com/youtube/v3/playlistItems?part=contentDetails&maxResults=50&playlistId=${playlistId}&key=${YT_API_KEY}`
+        );
+        const data = await res.json();
+        const ids = (data.items || []).map(i => i.contentDetails?.videoId).filter(Boolean);
+        const videos = ids.length ? await fetchVideosDetailsByIds(ids) : [];
+
+        document.getElementById('modal-body').innerHTML = `
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <p class="text-xs" style="color: var(--text-secondary);">${videos.length} official videos in playlist order</p>
+              <div class="flex gap-2">
+                ${videos.length ? `
+                  <button onclick="playVideoInApp('${videos[0].id}', ${JSON.stringify(videos).replace(/"/g, '&quot;')})"
+                          class="px-3.5 py-2 rounded-xl bg-cyan-400 text-black text-xs font-extrabold">▶ Play Playlist</button>
+                ` : ''}
+                <a href="https://www.youtube.com/playlist?list=${playlistId}" target="_blank" rel="noopener noreferrer"
+                   class="px-3.5 py-2 rounded-xl bg-red-600 text-white text-xs font-bold">Open on YouTube</a>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${videos.map(v => renderVideoCard(v)).join('')}
+            </div>
+          </div>
+        `;
+      } catch (e) {
+        document.getElementById('modal-body').innerHTML = '<p class="text-xs text-center py-6 text-red-300">Could not load playlist items.</p>';
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 12. ANDROID MOBILE DOWNLOAD / APK GUIDE
+    // ---------------------------------------------------------
+    let deferredInstallPrompt = null;
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      showToast('ऐप इंस्टॉल हो गया!');
+    });
+
+    async function triggerInstallApp() {
+      const isStandalone =
+        window.matchMedia('(display-mode: standalone)').matches ||
+        window.navigator.standalone === true;
+      const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+
+      if (isStandalone) {
+        showToast('ऐप पहले से इंस्टॉल है।');
+      } else if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+      } else if (isIOS) {
+        showToast('Safari में Share दबाइए, फिर Add to Home Screen चुनिए।');
+      } else {
+        showToast('ब्राउज़र के मेन्यू में Install app या Add to Home screen चुनिए।');
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 13. HELPERS & INITIALIZATION
+    // ---------------------------------------------------------
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.opacity = '1';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.style.opacity = '0'; }, 2800);
+    }
+
+    function dismissSplashScreen() {
+      const splash = document.getElementById('splash-screen');
+      if (!splash) return;
+      splash.style.opacity = '0';
+      setTimeout(() => { splash.style.display = 'none'; }, 500);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      applyTheme(state.theme, state.customAccent);
+      setAppLogoImages(state.channelInfo?.thumbnail);
+      renderDrawerMenu();
+      updateBottomNavHighlight();
+      renderCurrentRoute();
+
+      // Dismiss splash smoothly and sync live YouTube channel data
+      setTimeout(dismissSplashScreen, 1100);
+      fetchYouTubeChannelData(false);
+    });
+  </script>
+</body>
+</html>
